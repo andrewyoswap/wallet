@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Lobster A2 Wallet</title>
+    <style>
+        :root {
+            --bg-color: #F3F5F8;
+            --card-bg: #FFFFFF;
+            --primary: #0F4C75; /* Navy */
+            --accent: #3282B8; /* Blue */
+            --highlight: #00B8A9; /* Teal */
+            --text-main: #1B262C;
+            --text-sub: #6B7C85;
+            --border: #E1E8ED;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 8px 16px rgba(0,0,0,0.08);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; outline: none; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        /* --- Layout --- */
+        .app-container {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Sidebar (Desktop) */
+        .sidebar {
+            width: 260px;
+            background: var(--card-bg);
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-item {
+            padding: 14px 16px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-sub);
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nav-item:hover { background: #F0F4F8; color: var(--primary); }
+        .nav-item.active { background: var(--primary); color: white; box-shadow: var(--shadow-sm); }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 40px;
+            position: relative;
+        }
+
+        /* Header */
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), var(--highlight));
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .user-info h2 { margin: 0; font-size: 18px; font-weight: 700; }
+        .user-info span { font-size: 13px; color: var(--text-sub); }
+
+        /* --- Components --- */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            transition: transform 0.2s;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a5f7a 100%);
+            color: white;
+            text-align: center;
+            padding: 50px 30px;
+        }
+
+        .balance-label { opacity: 0.8; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; }
+        .balance-amount { font-size: 48px; font-weight: 800; margin: 15px 0; letter-spacing: -1px; }
+        .balance-sub { font-size: 16px; opacity: 0.9; }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .action-btn {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .action-btn:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-color: var(--accent); }
+        .action-icon { font-size: 24px; color: var(--primary); }
+        .action-label { font-weight: 600; font-size: 14px; }
+
+        /* Forms */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--text-sub); margin-bottom: 8px; }
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 15px;
+            background: #FAFBFC;
+            transition: border 0.2s;
+        }
+        .form-input:focus { border-color: var(--accent); background: white; }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-primary:hover { background: #0a3d5e; }
+
+        /* Transaction List */
+        .tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .tx-left { display: flex; align-items: center; gap: 15px; }
+        .tx-icon { 
+            width: 40px; height: 40px; background: #E6FFFA; color: var(--highlight); 
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 18px; 
+        }
+        .tx-details h4 { margin: 0; font-size: 15px; }
+        .tx-details p { margin: 4px 0 0; font-size: 12px; color: var(--text-sub); }
+        .tx-amount { font-weight: 700; color: var(--highlight); font-size: 16px; }
+
+        /* Crypto Guide Cards */
+        .guide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .crypto-card {
+            background: white; border-radius: var(--radius-md); padding: 20px;
+            border: 1px solid var(--border);
+        }
+        .crypto-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .crypto-icon { width: 32px; height: 32px; border-radius: 50%; background: #eee; display:flex; justify-content:center; align-items:center; font-weight:bold; font-size:12px;}
+        .crypto-desc { font-size: 13px; color: var(--text-sub); line-height: 1.5; }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); backdrop-filter: blur(4px);
+            display: none; justify-content: center; align-items: center; z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 30px; border-radius: var(--radius-lg);
+            width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* Mobile Nav */
+        .mobile-nav {
+            display: none;
+            position: fixed; bottom: 0; left: 0; width: 100%;
+            background: white; border-top: 1px solid var(--border);
+            padding: 10px 0 20px; z-index: 50;
+            justify-content: space-around;
+        }
+        .mob-nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            font-size: 10px; color: var(--text-sub); gap: 4px; cursor: pointer;
+        }
+        .mob-nav-item.active { color: var(--primary); }
+
+        /* Screens Logic */
+        .screen { display: none; animation: fadeIn 0.3s; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container { flex-direction: column; }
+            .sidebar { display: none; }
+            .mobile-nav { display: flex; }
+            .main-content { padding: 20px 20px 100px; }
+            .balance-amount { font-size: 36px; }
+            .action-grid { grid-template-columns: 1fr; }
+            .top-header { margin-bottom: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Desktop Sidebar -->
+    <div class="sidebar">
+        <div class="brand">🦞 Lobster A2</div>
+        <div class="nav-item active" onclick="navigate('overview', this)">Overview</div>
+        <div class="nav-item" onclick="navigate('bank', this)">Bank Transfer</div>
+        <div class="nav-item" onclick="navigate('receive', this)">Receive USDC</div>
+        <div class="nav-item" onclick="navigate('activity', this)">Activity</div>
+        <div class="nav-item" onclick="navigate('market', this)">Market</div>
+        <div class="nav-item" onclick="navigate('settings', this)">Settings</div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        
+        <!-- Header -->
+        <div class="top-header">
+            <div class="user-profile">
+                <div class="avatar">DM</div>
+                <div class="user-info">
+                    <h2>Denise Perrette Morgan</h2>
+                    <span>Lobster A2 Verified</span>
+                </div>
+            </div>
+            <div style="font-size: 20px;">🔔</div>
+        </div>
+
+        <!-- SCREEN: OVERVIEW -->
+        <div id="screen-overview" class="screen active">
+            <div class="card balance-card">
+                <div class="balance-label">Total Balance</div>
+                <div class="balance-amount">423,362.42 USDC</div>
+                <div class="balance-sub">USD Coin • Ethereum Network</div>
+            </div>
+
+            <div class="action-grid">
+                <div class="action-btn" onclick="navigate('bank')">
+                    <div class="action-icon">🏦</div>
+                    <div class="action-label">Bank Transfer</div>
+                </div>
+                <div class="action-btn" onclick="navigate('receive')">
+                    <div class="action-icon">📥</div>
+                    <div class="action-label">Receive USDC</div>
+                </div>
+                <div class="action-btn" onclick="navigate('activity')">
+                    <div class="action-icon">📊</div>
+                    <div class="action-label">Activity</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-top:0">Recent Activity</h3>
+                <div class="tx-item">
+                    <div class="tx-left">
+                        <div class="tx-icon">↓</div>
+                        <div class="tx-details">
+                            <h4>Incoming Transfer</h4>
+                            <p>25 November 2026</p>
+                        </div>
+                    </div>
+                    <div class="tx-amount">+423,362.42 USDC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: BANK TRANSFER -->
+        <div id="screen-bank" class="screen">
+            <div class="card">
+                <h2 style="margin-top:0">Bank Transfer</h2>
+                <p style="color:var(--text-sub); font-size:14px; margin-bottom:20px;">Withdraw USDC to your Canadian bank account.</p>
+                
+                <div class="form-group">
+                    <label class="form-label">Account Holder</label>
+                    <input type="text" class="form-input" value="Denise Perrette Morgan" readonly style="background:#eee; color:#777;">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Bank Name</label>
+                    <input type="text" class="form-input" placeholder="e.g. RBC Royal Bank">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Account Number</label>
+                    <input type="text" class="form-input" placeholder="Enter account number">
+                </div>
+                <div style="display:flex; gap:15px;">
+                    <div class="form-group" style="flex:1">
+                        <label class="form-label">Institution No.</label>
+                        <input type="text" class="form-input" placeholder="3 digits">
+                    </div>
+                    <div class="form-group" style="flex:1">
+                        <label class="form-label">Transit No.</label>
+                        <input type="text" class="form-input" placeholder="5 digits">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Amount (USDC)</label>
+                    <input type="number" id="transferAmount" class="form-input" placeholder="0.00">
+                    <div style="font-size:12px; color:var(--text-sub); margin-top:5px;">Available: 423,362.42 USDC</div>
+                </div>
+                <button class="btn-primary" onclick="submitTransfer()">Submit Bank Transfer</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: RECEIVE -->
+        <div id="screen-receive" class="screen">
+            <div class="card" style="text-align:center;">
+                <h2 style="margin-top:0">Receive USDC</h2>
+                <p style="color:var(--text-sub);">Select network to generate address</p>
+                
+                <div class="form-group">
+                    <select class="form-input" id="networkSelect" onchange="generateAddress()">
+                        <option value="eth">Ethereum (ERC-20)</option>
+                        <option value="poly">Polygon (PoS)</option>
+                        <option value="sol">Solana (SPL)</option>
+                    </select>
+                </div>
+
+                <div style="background:#f4f4f4; padding:20px; border-radius:12px; margin:20px 0; word-break:break-all; font-family:monospace; font-size:14px; color:var(--primary);" id="addressDisplay">
+                    Loading...
+                </div>
+                
+                <button class="btn-primary" style="background:white; color:var(--primary); border:1px solid var(--border);" onclick="copyAddress()">Copy Address</button>
+            </div>
+        </div>
+
+        <!-- SCREEN: ACTIVITY -->
+        <div id="screen-activity" class="screen">
+            <div class="card">
+                <h2 style="margin-top:0">Transaction History</h2>
+                <div class="tx-item">
+                    <div class="tx-left">
+                        <div class="tx-icon">↓</div>
+                        <div class="tx-details">
+                            <h4>Incoming Transfer</h4>
+                            <p>25 November 2026</p>
+                        </div>
+                    </div>
+                    <div class="tx-amount">+423,362.42 USDC</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: MARKET (Crypto Guide) -->
+        <div id="screen-market" class="screen">
+            <h2 style="margin-top:0; margin-bottom:20px;">Crypto Asset Guide</h2>
+            <div class="guide-grid">
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#F7931A; color:white;">₿</div><b>Bitcoin (BTC)</b></div>
+                    <div class="crypto-desc">Digital gold. The first decentralized cryptocurrency, designed as a store of value and medium of exchange.</div>
+                </div>
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#627EEA; color:white;">Ξ</div><b>Ethereum (ETH)</b></div>
+                    <div class="crypto-desc">The foundation of DeFi and NFTs. Enables smart contracts and decentralized applications.</div>
+                </div>
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#000; color:white;">S</div><b>Solana (SOL)</b></div>
+                    <div class="crypto-desc">High-performance blockchain supporting fast, secure, and censorship-resistant apps.</div>
+                </div>
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#23292F; color:white;">X</div><b>XRP</b></div>
+                    <div class="crypto-desc">Designed for payments. Enables real-time global payments anywhere in the world.</div>
+                </div>
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#BEBEBE; color:white;">L</div><b>Litecoin (LTC)</b></div>
+                    <div class="crypto-desc">Peer-to-peer internet currency. Faster transaction confirmation times than Bitcoin.</div>
+                </div>
+                <div class="crypto-card">
+                    <div class="crypto-header"><div class="crypto-icon" style="background:#2775CA; color:white;">$</div><b>USD Coin (USDC)</b></div>
+                    <div class="crypto-desc">A fully reserved digital dollar. Redeemable 1:1 for US dollars, audited regularly.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN: SETTINGS -->
+        <div id="screen-settings" class="screen">
+            <div class="card">
+                <h2 style="margin-top:0">Wallet Settings</h2>
+                <div class="tx-item">
+                    <div class="tx-details"><h4>Wallet Name</h4></div>
+                    <div style="color:var(--text-sub)">Lobster A2</div>
+                </div>
+                <div class="tx-item">
+                    <div class="tx-details"><h4>Account Holder</h4></div>
+                    <div style="color:var(--text-sub)">Denise Perrette Morgan</div>
+                </div>
+                <div class="tx-item">
+                    <div class="tx-details"><h4>Display Asset</h4></div>
+                    <div style="color:var(--text-sub)">USDC</div>
+                </div>
+                <div class="tx-item">
+                    <div class="tx-details"><h4>Theme</h4></div>
+                    <div style="color:var(--text-sub)">Light</div>
+                </div>
+                <div class="tx-item">
+                    <div class="tx-details"><h4>Connection Status</h4></div>
+                    <div style="color:var(--highlight); font-weight:bold;">● Active</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<div class="mobile-nav">
+    <div class="mob-nav-item active" onclick="navigate('overview', this)">
+        <span>🏠</span><span>Home</span>
+    </div>
+    <div class="mob-nav-item" onclick="navigate('bank', this)">
+        <span>🏦</span><span>Bank</span>
+    </div>
+    <div class="mob-nav-item" onclick="navigate('receive', this)">
+        <span>📥</span><span>Receive</span>
+    </div>
+    <div class="mob-nav-item" onclick="navigate('settings', this)">
+        <span>⚙️</span><span>Settings</span>
+    </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal-content">
+        <div style="font-size:40px; margin-bottom:10px;">✅</div>
+        <h3>Request Prepared</h3>
+        <p style="color:var(--text-sub); font-size:14px; line-height:1.5;">
+            Your transfer request has been prepared successfully.
+            <br><br>
+            <i>Actual bank transfers, once submitted and accepted by an authorized provider, may take up to 72 banking hours depending on the receiving bank.</i>
+        </p>
+        <button class="btn-primary" onclick="closeModal()">Close</button>
+    </div>
+</div>
+
+<script>
+    // Navigation Logic
+    function navigate(screenId, navElement) {
+        // Hide all screens
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        // Show target screen
+        document.getElementById('screen-' + screenId).classList.add('active');
+
+        // Update Desktop Sidebar
+        if(navElement && navElement.parentElement.classList.contains('sidebar')) {
+            document.querySelectorAll('.sidebar .nav-item').forEach(el => el.classList.remove('active'));
+            navElement.classList.add('active');
+        }
+
+        // Update Mobile Nav
+        if(navElement && navElement.parentElement.classList.contains('mobile-nav')) {
+            document.querySelectorAll('.mobile-nav .mob-nav-item').forEach(el => el.classList.remove('active'));
+            navElement.classList.add('active');
+        } else if (!navElement) {
+            // If navigated via button click inside content, update mobile nav manually
+            document.querySelectorAll('.mobile-nav .mob-nav-item').forEach(el => el.classList.remove('active'));
+            // Simple mapping for demo
+            if(screenId === 'overview') document.querySelectorAll('.mobile-nav .mob-nav-item')[0].classList.add('active');
+            if(screenId === 'bank') document.querySelectorAll('.mobile-nav .mob-nav-item')[1].classList.add('active');
+            if(screenId === 'receive') document.querySelectorAll('.mobile-nav .mob-nav-item')[2].classList.add('active');
+            if(screenId === 'settings') document.querySelectorAll('.mobile-nav .mob-nav-item')[3].classList.add('active');
+        }
+    }
+
+    // Generate Random Address
+    function generateAddress() {
+        const net = document.getElementById('networkSelect').value;
+        let addr = "0x";
+        if(net === 'sol') addr = "";
+        
+        const chars = '0123456789ABCDEF';
+        for (let i = 0; i < (net === 'sol' ? 44 : 40); i++) {
+            addr += chars[Math.floor(Math.random() * 16)];
+        }
+        if(net === 'sol') addr = "7xKX..." + addr.substring(addr.length-10);
+        
+        document.getElementById('addressDisplay').innerText = addr;
+    }
+
+    function copyAddress() {
+        alert("Address copied to clipboard (Prototype)");
+    }
+
+    // Initialize Address on Load
+    generateAddress();
+
+    // Bank Transfer Logic
+    function submitTransfer() {
+        const amount = parseFloat(document.getElementById('transferAmount').value);
+        const inputs = document.querySelectorAll('#screen-bank input:not([readonly])');
+        let valid = true;
+        
+        inputs.forEach(input => { if(!input.value) valid = false; });
+
+        if (!valid) {
+            alert("Please fill in all bank details.");
+            return;
+        }
+
+        if (!amount || amount <= 0) {
+            alert("Please enter a valid positive amount.");
+            return;
+        }
+
+        if (amount > 423362.42) {
+            alert("Insufficient balance.");
+            return;
+        }
+
+        document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.getElementById('confirmModal').style.display = 'none';
+        // Clear form
+        document.getElementById('transferAmount').value = '';
+        document.querySelectorAll('#screen-bank input:not([readonly])').forEach(i => i.value = '');
+        navigate('overview');
+    }
+</script>
+
+</body>
+</html>
